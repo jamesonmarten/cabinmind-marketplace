@@ -17,6 +17,7 @@
 import { useState, useRef, useEffect } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
+import ChatText from '../../components/ChatText';
 
 function hexToRgb(hex) {
   const r = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
@@ -39,6 +40,12 @@ export default function EmbedChat() {
   const [input, setInput]       = useState('');
   const [loading, setLoading]   = useState(false);
   const endRef = useRef(null);
+  // The site embedding this page; links back to it navigate the whole tab.
+  const [hostOrigin, setHostOrigin] = useState(null);
+
+  useEffect(() => {
+    try { setHostOrigin(document.referrer ? new URL(document.referrer).origin : null); } catch { setHostOrigin(null); }
+  }, []);
 
   // Re-init if query params change (live preview)
   useEffect(() => {
@@ -79,14 +86,14 @@ export default function EmbedChat() {
       <Head>
         <title>{agentName} · AI Receptionist</title>
         <meta name="robots" content="noindex,nofollow" />
-        <style>{`
-          * { box-sizing: border-box; margin: 0; padding: 0; }
-          body { background: ${bgColor}; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
-          ::-webkit-scrollbar { width: 4px; }
-          ::-webkit-scrollbar-track { background: transparent; }
-          ::-webkit-scrollbar-thumb { background: rgba(${primaryRgb},0.3); border-radius: 4px; }
-        `}</style>
       </Head>
+      <style>{`
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: ${bgColor}; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(${primaryRgb},0.3); border-radius: 4px; }
+      `}</style>
 
       <div style={{ display:'flex', flexDirection:'column', height:'100vh', background: bgColor, color:'#f1f5f9' }}>
 
@@ -100,7 +107,7 @@ export default function EmbedChat() {
 
         {/* Messages */}
         <div style={{ flex:1, overflowY:'auto', padding:'16px 12px', display:'flex', flexDirection:'column', gap:10 }}>
-          {messages.map((m, i) => (
+          {router.isReady && messages.map((m, i) => (
             <div key={i} style={{ display:'flex', justifyContent: m.role==='user' ? 'flex-end' : 'flex-start', gap:8, alignItems:'flex-end' }}>
               {m.role === 'assistant' && (
                 <div style={{ width:28, height:28, borderRadius:'50%', background:`linear-gradient(135deg,${primary},${primary}88)`, display:'flex', alignItems:'center', justifyContent:'center', fontSize:13, flexShrink:0 }}>🤖</div>
@@ -109,9 +116,11 @@ export default function EmbedChat() {
                 maxWidth:'78%', padding:'10px 14px', borderRadius: m.role==='user' ? '18px 18px 4px 18px' : '18px 18px 18px 4px',
                 background: m.role==='user' ? primary : 'rgba(255,255,255,0.07)',
                 border: m.role==='user' ? 'none' : `1px solid rgba(${primaryRgb},0.15)`,
-                fontSize:13, lineHeight:1.5, color:'#f1f5f9',
+                fontSize:13, lineHeight:1.5, color:'#f1f5f9', overflowWrap:'anywhere', whiteSpace:'pre-wrap',
               }}>
-                {m.content}
+                {m.role === 'assistant'
+                  ? <ChatText text={m.content} siteOrigin={hostOrigin} localTarget="_top" linkStyle={{ color: primary, textDecoration: 'underline', textUnderlineOffset: 2, fontWeight: 600 }} />
+                  : m.content}
               </div>
             </div>
           ))}

@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import ChatText from './ChatText';
 
 const SYSTEM_CONTEXT = {
   agentName: 'Teddy',
@@ -113,7 +114,15 @@ export default function TeddyChat() {
                       : 'bg-white/10 text-gray-200 rounded-bl-sm'
                   }`}
                 >
-                  {m.content}
+                  {m.role === 'assistant' ? (
+                    <ChatText
+                      text={m.content}
+                      siteOrigin={typeof window === 'undefined' ? null : window.location.origin}
+                      linkClassName="text-cyan-300 underline underline-offset-2 hover:text-cyan-200 break-words"
+                    />
+                  ) : (
+                    m.content
+                  )}
                 </div>
               </div>
             ))}
