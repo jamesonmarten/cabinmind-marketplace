@@ -79,6 +79,26 @@ Set in Vercel → Project → Settings → Environment Variables.
 | `TRIAL_SLUGS` | Add trial accounts without a deploy | Only built-in slugs work |
 | `OPENAI_API_KEY` | LLM fallback when Groq is down | No fallback; Groq outage = downtime |
 
+### Apollo push (owner only, off by default)
+
+Pushes leads you approve from the dashboard's **Integrations → 🚀 Apollo** tab into
+your own Apollo account. The tab and the endpoint (`/api/leads/push-apollo`) stay
+hidden and refuse every push until both of the first two variables are set.
+
+| Variable | Purpose | Default |
+|---|---|---|
+| `APOLLO_PUSH_ENABLED` | Master switch. `true` turns the Apollo tab on. | off |
+| `APOLLO_API_KEY` | Your Apollo key (Settings → Integrations → API). Use a **master** key if you want sequences. | none |
+| `APOLLO_ENRICH_ENABLED` | Allows the "Enrich in Apollo" box. **Spends Apollo credits** per contact. | off |
+| `APOLLO_SEQUENCE_ENABLED` | Allows adding pushed contacts to a sequence. They join **paused**. | off |
+
+How a push works: tick leads (nothing is ticked by default) → **Preview** (searches
+Apollo for each email, writes nothing) → **Push** (only enabled after a preview of
+the same set). Existing Apollo contacts are reused; new ones get the `CabinMind`
+label plus a `CabinMind grade X` label. Leads with no usable email, and guessed
+(`ai-pattern`) emails that were never verified, are held back. Pushes need the
+`ADMIN_SECRET`. Logs carry counts only, never emails or names.
+
 ### Optional
 
 `PAGESPEED_API_KEY`, `CRON_SECRET`, `NEXT_PUBLIC_GA4_ID`, `NEXT_PUBLIC_META_PIXEL`,

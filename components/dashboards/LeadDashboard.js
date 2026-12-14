@@ -16,6 +16,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useCheckout } from '../../hooks/useCheckout';
+import ApolloPushPanel from './ApolloPushPanel';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
@@ -660,6 +661,16 @@ function IntegrationsModal({ leads, savedLeads, onClose }) {
 
   const leadsToExport = savedLeads.length > 0 ? savedLeads : leads;
 
+  // Owner-only Apollo push. Hidden unless the server reports it switched on.
+  const [apolloStatus, setApolloStatus] = useState({ enabled: false });
+  useEffect(() => {
+    let live = true;
+    fetch('/api/leads/push-apollo').then(r => r.ok ? r.json() : { enabled: false })
+      .then(d => { if (live) setApolloStatus(d || { enabled: false }); })
+      .catch(() => {});
+    return () => { live = false; };
+  }, []);
+
   const pushToHubspot = async () => {
     if (!hubspotKey || leadsToExport.length === 0) return;
     setPushing(true); setResult('');
@@ -775,6 +786,7 @@ function IntegrationsModal({ leads, savedLeads, onClose }) {
             { id: 'instantly', label: '📨 Instantly' },
             { id: 'sheets', label: '🟢 Sheets' },
             { id: 'csv', label: '📄 CSV' },
+            ...(apolloStatus.enabled ? [{ id: 'apollo', label: '🚀 Apollo' }] : []),
           ].map(t => (
             <button key={t.id} onClick={() => setTab(t.id)}
               className={`flex-1 py-1.5 rounded-lg text-xs font-medium transition-all ${tab === t.id ? 'bg-purple-600 text-white' : 'text-gray-400 hover:text-white'}`}>
@@ -873,6 +885,11 @@ function IntegrationsModal({ leads, savedLeads, onClose }) {
               ⬇️ Download {leadsToExport.length} Leads as CSV
             </button>
           </div>
+        )}
+
+        {/* Apollo (owner only, off by default) */}
+        {tab === 'apollo' && apolloStatus.enabled && (
+          <ApolloPushPanel leads={leadsToExport} status={apolloStatus} />
         )}
 
         {result && (
