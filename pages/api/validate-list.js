@@ -24,7 +24,34 @@
  */
 
 import { checkUsage, recordUsage, PLAN_LIMITS } from '../../lib/usageStore';
-import { withProtection } from '../../lib/rateLimit';
+import { withProtection, getIP } from '../../lib/rateLimit';
+import { getToken } from '../../lib/tokenStore';
+
+// agentId → usageStore plan key. Mirrors PLAN_FOR_AGENT in pages/api/leads.js.
+const PLAN_FOR_AGENT = {
+  'lead-researcher': 'starter',
+  'lead-starter':    'starter',
+  'lead-pro':        'pro',
+  'lead-scale':      'scale',
+  'lead-agency':     'agency',
+};
+
+/**
+ * Resolve the caller's plan and usage key on the server. `plan` and
+ * `subscriptionKey` in the request body are browser-supplied and are ignored:
+ * a verified dashboard token sets the plan, and everyone else is a free
+ * visitor capped per IP address, so a page reload or a made-up key can't
+ * reset the platform ZeroBounce allowance.
+ */
+async function resolveCaller(req) {
+  const token = req.body?.dashboardToken;
+  if (token && typeof token === 'string') {
+    const record = await getToken(token);
+    const plan = record ? PLAN_FOR_AGENT[record.agentId] : null;
+    if (plan) return { verified: true, plan, subscriptionKey: record.sessionId || `token-${token}` };
+  }
+  return { verified: false, plan: 'demo', subscriptionKey: `anon-ip-${getIP(req)}` };
+}
 
 const CONCURRENCY = 10;
 const MAX_LEADS   = 500;
@@ -94,7 +121,9 @@ async function pool(tasks, concurrency) {
 export default withProtection('validate-list', async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
-  const { leads = [], zeroBounceApiKey, plan = 'starter', subscriptionKey } = req.body || {};
+  const { leads = [], zeroBounceApiKey } = req.body || {};
+  const caller = await resolveCaller(req);
+  const plan   = caller.plan;
 
   // Determine which ZB key to use:
   //   Scale/Agency — client MUST supply their own key; platform key not available
@@ -128,8 +157,8 @@ export default withProtection('validate-list', async function handler(req, res) 
   const withoutEmail = capped.filter(l => !l.email || !l.email.includes('@'));
 
   // ── Monthly ZB validation quota (platform-key plans only) ─────────────────
-  const subKey       = subscriptionKey || `plan-${plan}`;
-  const planForLimit = plan || 'starter';
+  const subKey       = caller.subscriptionKey;
+  const planForLimit = plan;
 
   if (usingPlatformKey && planForLimit !== 'scale' && planForLimit !== 'agency') {
     const check = await checkUsage(subKey, planForLimit, 'zbValidations', withEmail.length);
@@ -240,4 +269,9 @@ export default withProtection('validate-list', async function handler(req, res) 
       credits_remaining: creditsAfter,
     },
   });
+}, {
+  identify: async (req) => {
+    const caller = await resolveCaller(req);
+    return caller.verified ? { id: caller.subscriptionKey } : null;
+  },
 });

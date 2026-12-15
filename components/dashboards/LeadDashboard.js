@@ -888,7 +888,7 @@ function IntegrationsModal({ leads, savedLeads, onClose }) {
 // ─── Campaign Tab ─────────────────────────────────────────────────────────────
 // ZeroBounce list validation + AI sequence generation + Instantly.ai export
 
-function CampaignTab({ leads, savedLeads, zeroBounceApiKey: zbKeyProp, isPaid, plan = 'starter', session }) {
+function CampaignTab({ leads, savedLeads, zeroBounceApiKey: zbKeyProp, isPaid, plan = 'starter', session, dashboardToken = null }) {
   const leadsPool = savedLeads.length > 0 ? savedLeads : leads;
 
   // Validation state
@@ -927,8 +927,7 @@ function CampaignTab({ leads, savedLeads, zeroBounceApiKey: zbKeyProp, isPaid, p
         body: JSON.stringify({
           leads: leadsPool,
           zeroBounceApiKey: key || undefined,
-          plan,
-          subscriptionKey: session?.sessionId || `plan-${plan}`,
+          dashboardToken: dashboardToken || undefined,
         }),
       });
       const d = await r.json();
@@ -2123,6 +2122,7 @@ export default function LeadDashboard({ session, dashboardToken = null, isPaid =
             isPaid={isPaid}
             plan={plan}
             session={session}
+            dashboardToken={dashboardToken}
           />
         )}
 
