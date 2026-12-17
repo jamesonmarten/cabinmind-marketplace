@@ -8,6 +8,8 @@ const ROUTES = [
   '/demo',
   '/trial',
   '/agency',
+  '/local',
+  '/wordpress',
   '/agents/receptionist',
   '/agents/website-audit',
   '/agents/blog-writer',

@@ -77,6 +77,12 @@ export default function Home() {
             description: 'Freemium and paid plans available',
           },
           url: 'https://products.devcabin.tech',
+          image: 'https://products.devcabin.tech/og-image.png',
+          publisher: {
+            '@type': 'Organization',
+            name: 'Dev Cabin Technologies',
+            url: 'https://devcabin.tech',
+          },
         },
       ]}
       fullBleed

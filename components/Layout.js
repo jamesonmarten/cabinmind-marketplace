@@ -21,12 +21,15 @@ export default function Layout({
   canonicalPath,
   noindex = false,
   schema = [],
+  image = '/og-image.png',
+  imageAlt = 'CabinMind: AI Lead Researcher and Agent Marketplace by Dev Cabin Technologies',
 }) {
   const router = useRouter();
   const [showChat, setShowChat] = useState(false);
 
   const path = canonicalPath || router.asPath || '/';
   const canonicalUrl = useMemo(() => toAbsoluteUrl(path), [path]);
+  const imageUrl = /^https?:\/\//.test(image) ? image : toAbsoluteUrl(image);
   const shouldShowHeader = !router.pathname.startsWith('/embed/');
   const shouldShowChat = !router.pathname.startsWith('/admin') &&
     !router.pathname.startsWith('/dashboard') &&
@@ -58,7 +61,13 @@ export default function Layout({
       '@type': 'Organization',
       name: 'CabinMind',
       url: SITE_URL,
+      logo: `${SITE_URL.replace(/\/$/, '')}/icon-512.png`,
       sameAs: ['https://devcabin.tech'],
+      parentOrganization: {
+        '@type': 'Organization',
+        name: 'Dev Cabin Technologies',
+        url: 'https://devcabin.tech',
+      },
     },
     {
       '@context': 'https://schema.org',
@@ -102,9 +111,18 @@ export default function Layout({
         <meta property="og:title" content={title} />
         <meta property="og:description" content={description} />
         <meta property="og:url" content={canonicalUrl} />
+        <meta property="og:locale" content="en_US" />
+        <meta property="og:image" content={imageUrl} />
+        <meta property="og:image:secure_url" content={imageUrl} />
+        <meta property="og:image:type" content="image/png" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content={imageAlt} />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={title} />
         <meta name="twitter:description" content={description} />
+        <meta name="twitter:image" content={imageUrl} />
+        <meta name="twitter:image:alt" content={imageAlt} />
         <link rel="preconnect" href="https://www.googletagmanager.com" />
         <link rel="preconnect" href="https://connect.facebook.net" />
         <link rel="preconnect" href="https://js.stripe.com" />
@@ -112,6 +130,7 @@ export default function Layout({
         <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
         <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+        <link rel="manifest" href="/site.webmanifest" />
         {schemaBlocks.map((block, idx) => (
           <script
             key={`schema-${idx}`}

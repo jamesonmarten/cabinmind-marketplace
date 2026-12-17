@@ -21,6 +21,8 @@ Primary website: https://products.devcabin.tech
 - Demo: /demo
 - Trial: /trial
 - Agency: /agency
+- For local businesses: /local
+- WordPress plugins: /wordpress
 
 ## Audience
 - Agencies
