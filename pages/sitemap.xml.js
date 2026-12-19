@@ -9,6 +9,7 @@ const ROUTES = [
   '/trial',
   '/agency',
   '/local',
+  '/calculator',
   '/wordpress',
   '/agents/receptionist',
   '/agents/website-audit',
